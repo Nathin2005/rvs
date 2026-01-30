@@ -1,0 +1,209 @@
+Product Requirements Document (PRD)
+College Student Portal – Web site
+
+1. Product Overview
+1.1 Product Vision
+To create a single digital source of truth for all student academic and administrative information that is easy to navigate, secure, reliable, and accessible across devices.
+1.2 Key Value Proposition
+•	Students get full transparency over attendance, fees, marks, and results
+•	Faculty get simplified academic management tools
+•	Administration gets data control, reporting, and reduced workload
+
+2. Problem Statement (Expanded)
+Current college systems suffer from:
+•	Manual attendance and mark entry
+•	Paper-based fee receipts
+•	Delayed result announcements
+•	Multiple disconnected portals
+•	High dependency on admin staff
+These issues lead to errors, confusion, disputes, and inefficiency.
+The College Student Portal eliminates these problems by digitizing and unifying all academic workflows.
+3. Success Criteria (Clear & Measurable)
+•	90% of students actively use the portal within one semester
+•	50% reduction in admin desk queries
+•	100% attendance and marks digitized
+•	Fee payment delays reduced by at least 30%
+3. Success Criteria (Clear & Measurable)
+•	90% of students actively use the portal within one semester
+•	50% reduction in admin desk queries
+•	100% attendance and marks digitized
+•	Fee payment delays reduced by at least 30%
+4. Stakeholders
+•	College Management
+•	Academic Administration
+•	IT / Development Team
+•	Students
+•	Faculty Members
+
+5. Detailed User Roles & Responsibilities
+Student
+•	View-only access to academic data
+•	Request profile updates
+•	Download receipts and mark sheets
+Faculty
+•	Responsible for accurate attendance and marks entry
+•	Can edit entries only within allowed time window
+•	View class-level analytics
+Administrator
+•	System owner
+•	Controls academic rules (attendance %, fee deadlines)
+•	Approves profile changes
+•	Audits system activity
+
+6. Detailed Navigation & UX Rules
+6.1 Navigation Principles
+•	Maximum 3 clicks to reach any core feature
+•	Consistent sidebar across pages
+•	Breadcrumb navigation for clarity
+6.2 Page Load Behavior
+•	Skeleton loaders for tables
+•	Empty-state messaging (e.g., “No results published yet”)
+
+7. Page-Level Functional Requirements
+
+7.1 Dashboard (Detailed)
+Widgets:
+•	Attendance Gauge (circular indicator)
+•	Fee Status Card (Paid / Due / Overdue)
+•	Latest Result Summary
+•	Alerts Panel
+Rules:
+•	Alerts must be dismissible
+•	Critical alerts remain pinned
+
+7.2 Attendance Module (Detailed)
+Faculty Workflow:
+1.	Select class & subject
+2.	Select date
+3.	Mark attendance
+4.	Submit → system validates duplicates
+Business Rules:
+•	Attendance cannot be marked twice for same subject/date
+•	Minimum attendance threshold configurable by admin
+•	Attendance edits logged with timestamp and user ID
+
+7.3 Fees Module (Detailed)
+Fee Lifecycle:
+Defined → Assigned → Due → Paid → Receipt Generated
+Validation Rules:
+•	Payment cannot exceed due amount
+•	Late fee applied automatically after due date
+•	Receipt generated only after payment confirmation
+
+7.4 Marks & Assessment Module (Detailed)
+Mark Types:
+•	Internal Test
+•	Assignment
+•	Practical
+•	External Exam
+Rules:
+•	Marks must not exceed maximum defined marks
+•	Faculty submission requires confirmation
+•	Marks editable only before result publication
+
+7.5 Results Module (Detailed)
+Result Publishing Flow:
+Marks Finalized → Result Generated → Admin Review → Publish
+Rules:
+•	Students cannot view results before publish status
+•	Revaluation requests time-bound
+•	Updated results trigger notifications
+
+7.6 Profile Management (Detailed)
+Editable Fields (Request-based):
+•	Address
+•	Phone number
+•	Email
+Non-editable Fields:
+•	Roll number
+•	Department
+•	Batch
+
+
+
+8. Security & Compliance Requirements
+8.1 Login Page (Enhanced & Responsive)
+Purpose
+The Login Page provides secure access to the College Student Portal for all user roles (Student, Faculty, Admin) and ensures a smooth, responsive experience across all devices.
+
+Functional Requirements
+•	Users can login using College ID and password
+•	Role selection (Student / Faculty / Admin) on login
+•	OTP verification during first-time login or password reset
+•	“Forgot Password” functionality with email/SMS recovery
+•	Redirects to role-specific dashboard upon successful login
+•	Displays error messages for invalid credentials
+•	Limits login attempts for security
+
+•	Password hashing and encryption
+•	Role-based access control (RBAC)
+•	Session timeout after inactivity
+•	Audit logs for:
+o	Attendance edits
+o	Marks updates
+o	Result publication
+•	Compliance with institutional data policies
+
+9. Notifications System (Advanced)
+Types
+•	Informational (Results published)
+•	Warning (Attendance below threshold)
+•	Action-required (Fee due)
+Channels
+•	In-app notifications
+•	Email (optional)
+•	SMS (critical alerts only)
+
+10. Reporting & Analytics (Expanded)
+Admin Reports
+•	Attendance compliance by department
+•	Fee collection trends
+•	Result performance distribution
+Faculty Reports
+•	Subject-wise attendance summary
+•	Marks distribution
+
+11. Error Handling & Recovery
+•	Friendly error messages
+•	Retry mechanisms for payment failures
+•	Auto-save during data entry
+•	Graceful session expiration handling
+
+12. Performance Requirements (Detailed)
+•	Dashboard load < 2 seconds
+•	Attendance submission < 1 second
+•	Support minimum 5,000 concurrent users
+•	Optimized queries for large datasets
+
+13. Accessibility & Usability Standards
+•	WCAG-compliant contrast ratios
+•	Keyboard navigation
+•	Clear validation error messages
+•	Mobile-friendly tables and charts
+
+14. Deployment & Maintenance
+•	Versioned releases
+•	Scheduled maintenance windows
+•	Backup and recovery procedures
+•	Rollback plan for failed deployments
+
+15. Risks & Mitigation (Expanded)
+Risk	Mitigation
+Data inconsistency	Validation & audit logs
+User resistance	Training & onboarding
+Payment failures	Retry & reconciliation
+System downtime	Monitoring & backups
+
+16. Acceptance Criteria (Very Important)
+•	A student can view attendance within 3 clicks
+•	A faculty member can mark attendance in under 1 minute
+•	Admin can publish results without errors
+•	Receipts download correctly after payment
+
+17. Roadmap & Future Enhancements
+•	Parent login
+•	Native mobile app
+•	AI-based performance insights
+•	Chatbot for FAQs
+
+
