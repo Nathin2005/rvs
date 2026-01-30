@@ -1,6 +1,13 @@
 import React, { createContext, useContext, useReducer, useEffect } from 'react'
 import { User, LoginCredentials, AuthResponse } from '@/types'
 import { authService } from '@/services/authService'
+import { firebaseAuthService } from '@/services/firebaseAuthService'
+import { isFirebaseConfigured } from '@/config/firebase'
+
+// Check if Firebase should be used
+const USE_FIREBASE = isFirebaseConfigured() && 
+                   import.meta.env.VITE_ENABLE_FIREBASE === 'true' && 
+                   import.meta.env.VITE_USE_MOCK_AUTH !== 'true'
 
 interface AuthState {
   user: User | null
@@ -58,6 +65,7 @@ const authReducer = (state: AuthState, action: AuthAction): AuthState => {
 
 interface AuthContextType extends AuthState {
   login: (credentials: LoginCredentials) => Promise<void>
+  loginWithGoogle?: () => Promise<void>
   logout: () => void
 }
 
@@ -68,20 +76,36 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     const initializeAuth = async () => {
-      const token = localStorage.getItem('token')
-      if (token) {
-        try {
-          // Verify token and get user data
-          const user = await authService.getCurrentUser()
-          dispatch({
-            type: 'LOGIN_SUCCESS',
-            payload: { user, token, refreshToken: localStorage.getItem('refreshToken') || '' }
-          })
-        } catch (error) {
-          dispatch({ type: 'LOGOUT' })
-        }
+      if (USE_FIREBASE) {
+        // Use Firebase auth state listener
+        const unsubscribe = firebaseAuthService.onAuthStateChange((user) => {
+          if (user) {
+            dispatch({
+              type: 'LOGIN_SUCCESS',
+              payload: { user, token: '', refreshToken: '' }
+            })
+          } else {
+            dispatch({ type: 'SET_LOADING', payload: false })
+          }
+        })
+
+        return unsubscribe
       } else {
-        dispatch({ type: 'SET_LOADING', payload: false })
+        // Use existing token-based auth
+        const token = localStorage.getItem('token')
+        if (token) {
+          try {
+            const user = await authService.getCurrentUser()
+            dispatch({
+              type: 'LOGIN_SUCCESS',
+              payload: { user, token, refreshToken: localStorage.getItem('refreshToken') || '' }
+            })
+          } catch (error) {
+            dispatch({ type: 'LOGOUT' })
+          }
+        } else {
+          dispatch({ type: 'SET_LOADING', payload: false })
+        }
       }
     }
 
@@ -91,7 +115,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const login = async (credentials: LoginCredentials) => {
     dispatch({ type: 'LOGIN_START' })
     try {
-      const response = await authService.login(credentials)
+      const service = USE_FIREBASE ? firebaseAuthService : authService
+      const response = await service.login(credentials)
+      dispatch({ type: 'LOGIN_SUCCESS', payload: response })
+    } catch (error) {
+      dispatch({ type: 'LOGIN_FAILURE' })
+      throw error
+    }
+  }
+
+  const loginWithGoogle = async () => {
+    if (!USE_FIREBASE) {
+      throw new Error('Google login is only available with Firebase')
+    }
+    
+    dispatch({ type: 'LOGIN_START' })
+    try {
+      const response = await firebaseAuthService.loginWithGoogle()
       dispatch({ type: 'LOGIN_SUCCESS', payload: response })
     } catch (error) {
       dispatch({ type: 'LOGIN_FAILURE' })
@@ -100,12 +140,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }
 
   const logout = () => {
-    authService.logout()
+    const service = USE_FIREBASE ? firebaseAuthService : authService
+    service.logout()
     dispatch({ type: 'LOGOUT' })
   }
 
+  const contextValue: AuthContextType = {
+    ...state,
+    login,
+    logout,
+    ...(USE_FIREBASE && { loginWithGoogle })
+  }
+
   return (
-    <AuthContext.Provider value={{ ...state, login, logout }}>
+    <AuthContext.Provider value={contextValue}>
       {children}
     </AuthContext.Provider>
   )
